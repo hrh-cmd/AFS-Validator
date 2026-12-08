@@ -3,18 +3,13 @@ import os
 import datetime
 import traceback
 
-# Resolve the root directory for both development and frozen execution
-if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
-    # PyInstaller internal bundle directory
-    bundle_dir = getattr(sys, '_MEIPASS')
-    sys.path.append(bundle_dir)
-else:
-    # Local development directory
-    bundle_dir = os.path.dirname(os.path.abspath(__file__))
-    sys.path.append(bundle_dir)
+# Resolve the root directory for both development and frozen (PyInstaller) execution
+bundle_dir = getattr(sys, '_MEIPASS', None) if getattr(sys, 'frozen', False) else None
+sys.path.append(bundle_dir or os.path.dirname(os.path.abspath(__file__)))
 
 import flet as ft
 from controllers.main_controller import MainController
+from views.theme import ACCENT, PAGE_BG
 
 if __name__ == "__main__":
     def main(page: ft.Page):
@@ -22,12 +17,12 @@ if __name__ == "__main__":
         page.theme_mode = ft.ThemeMode.DARK
         page.window_width = 1300
         page.window_height = 900
-        page.bgcolor = "#010409" # GitHub dark background
+        page.bgcolor = PAGE_BG
         page.padding = 20
         
         # Use a modern font if possible (Flet handles system fonts well)
         page.theme = ft.Theme(
-            color_scheme_seed="#90CAF9",
+            color_scheme_seed=ACCENT,
         )
         
         try:
@@ -41,6 +36,6 @@ if __name__ == "__main__":
             with open(log_path, "a") as f:
                 f.write(f"\n--- Crash at {datetime.datetime.now()} ---\n")
                 traceback.print_exc(file=f)
-            raise e
+            raise
 
     ft.app(target=main)

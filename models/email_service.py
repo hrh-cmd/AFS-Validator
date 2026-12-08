@@ -1,4 +1,3 @@
-import os
 from agentmail import AgentMail
 
 class EmailService:

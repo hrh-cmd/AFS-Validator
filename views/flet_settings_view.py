@@ -1,5 +1,7 @@
 import flet as ft
 
+from views.theme import ACCENT, BORDER, SURFACE
+
 class FletSettingsView(ft.UserControl):
     def __init__(
         self,
@@ -50,16 +52,16 @@ class FletSettingsView(ft.UserControl):
                     options=options,
                     on_change=lambda _: self.controller.on_input_changed(),
                     visible=checkbox_value,
-                    border_color="#30363D",
-                    focused_border_color="#90CAF9",
+                    border_color=BORDER,
+                    focused_border_color=ACCENT,
                 )
             else: # entry
                 field_control = ft.TextField(
                     value=current_value,
                     on_change=lambda _: self.controller.on_input_changed(),
                     visible=checkbox_value,
-                    border_color="#30363D",
-                    focused_border_color="#90CAF9",
+                    border_color=BORDER,
+                    focused_border_color=ACCENT,
                 )
 
             self.fields[key] = {
@@ -85,8 +87,8 @@ class FletSettingsView(ft.UserControl):
                 ),
                 padding=10,
                 border_radius=6,
-                bgcolor="#0D1117" if field_group['checkbox'].value else None,
-                border=ft.border.all(1, "#30363D") if field_group['checkbox'].value else None,
+                bgcolor=SURFACE if field_group['checkbox'].value else None,
+                border=ft.border.all(1, BORDER) if field_group['checkbox'].value else None,
             )
             field_group['container'] = container
             settings_controls.append(container)
@@ -136,8 +138,8 @@ class FletSettingsView(ft.UserControl):
                 
                 # Update container background for visual feedback
                 if field_group['container']:
-                    field_group['container'].bgcolor = "#0D1117" if new_cb else None
-                    field_group['container'].border = ft.border.all(1, "#30363D") if new_cb else None
+                    field_group['container'].bgcolor = SURFACE if new_cb else None
+                    field_group['container'].border = ft.border.all(1, BORDER) if new_cb else None
                     # Also update the inner container's visibility
                     field_group['container'].content.controls[1].visible = new_cb
 

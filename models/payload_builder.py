@@ -9,6 +9,24 @@ class PayloadType(Enum):
     SERVICE_AND_PRODUCT_REVIEW = "serviceAndProductReview"
     SERVICE_AND_PRODUCT_REVIEW_SKU = "serviceAndProductReviewWithFollowUp"
 
+# Fields that make up a single product entry in the payload
+PRODUCT_FIELDS = [
+    "productUrl", "imageUrl", "name", "sku", "gtin", "mpn",
+    "brand", "productCategoryGoogleId",
+]
+
+# Fields auto-enabled when switching to each invitation type
+AUTO_ENABLED_FIELDS = {
+    PayloadType.SERVICE_REVIEW: [],
+    PayloadType.SERVICE_AND_PRODUCT_REVIEW: ["productUrl", "imageUrl", "name", "sku", "productReviewInvitationTemplateId"],
+    PayloadType.SERVICE_AND_PRODUCT_REVIEW_SKU: ["productSkus", "productReviewInvitationTemplateId"],
+}
+
+# All product-related fields (reset to "off" when the invitation type changes)
+ALL_PRODUCT_FIELDS = PRODUCT_FIELDS + ["productSkus", "productReviewInvitationTemplateId"]
+
+TRUSTPILOT_SCRIPT_TAG = '<script type="application/json+trustpilot">'
+
 RANDOM_PRODUCT_NAMES = [
     "Wireless Bluetooth Headphones", "Organic Cotton T-Shirt", "Stainless Steel Water Bottle",
     "LED Desk Lamp", "Bamboo Cutting Board", "Yoga Mat Pro", "Ceramic Coffee Mug",
@@ -38,18 +56,12 @@ class PayloadBuilder:
     def build(self) -> dict:
         """Constructs the final payload dictionary directly based on type."""
         payload = self._build_base_payload()
-        
-        if self.payload_type == PayloadType.SERVICE_REVIEW:
-            return payload
-            
+
         if self.payload_type == PayloadType.SERVICE_AND_PRODUCT_REVIEW:
             payload.update(self._build_product_payload())
-            return payload
-
-        if self.payload_type == PayloadType.SERVICE_AND_PRODUCT_REVIEW_SKU:
+        elif self.payload_type == PayloadType.SERVICE_AND_PRODUCT_REVIEW_SKU:
             payload.update(self._build_product_sku_payload())
-            return payload
-            
+
         return payload
 
     def _build_base_payload(self) -> dict:
@@ -60,7 +72,7 @@ class PayloadBuilder:
                 
                 # Format specific fields
                 if key == "tags":
-                    value = [v.strip() for v in value.split(',') if v.strip()]
+                    value = split_csv(value)
                 elif key in ["preferredSendTime", "productReviewInvitationPreferredSendTime"]:
                     value = self._get_preferred_send_time(value)
                 elif key == "templateId":
@@ -78,22 +90,12 @@ class PayloadBuilder:
         if self.config.get("randomProducts") == "on":
             return self._build_random_products()
 
-        s = self.settings
         product = {}
-        
-        # Only add enabled product fields
-        mappings = {
-            "productUrl": "productUrl", "imageUrl": "imageUrl", "name": "name",
-            "sku": "sku", "gtin": "gtin", "mpn": "mpn", "brand": "brand",
-            "productCategoryGoogleId": "productCategoryGoogleId"
-        }
-        
-        for ui_key, payload_key in mappings.items():
-            if ui_key in s and s[ui_key].get("checkbox_value") == "on":
-                val = s[ui_key].get("value")
-                if val:
-                    product[payload_key] = val
-                    
+        for key in PRODUCT_FIELDS:
+            field = self.settings.get(key, {})
+            if field.get("checkbox_value") == "on" and field.get("value"):
+                product[key] = field["value"]
+
         return {"products": [product]} if product else {}
 
     def _build_random_products(self) -> dict:
@@ -107,32 +109,30 @@ class PayloadBuilder:
         products = []
         used_names = set()
 
-        for i in range(count):
+        for _ in range(count):
             # Pick a unique-ish product name
             name = random.choice(RANDOM_PRODUCT_NAMES)
             while name in used_names and len(used_names) < len(RANDOM_PRODUCT_NAMES):
                 name = random.choice(RANDOM_PRODUCT_NAMES)
             used_names.add(name)
 
-            sku = ''.join(random.choices(string.ascii_uppercase, k=3)) + "-" + ''.join(random.choices(string.digits, k=4))
-            product_id = ''.join(random.choices(string.digits, k=5))
-            brand = random.choice(RANDOM_BRANDS)
+            sku = random_string(string.ascii_uppercase, 3) + "-" + random_string(string.digits, 4)
+            product_id = random_string(string.digits, 5)
 
-            product = {
+            products.append({
                 "productUrl": f"http://www.mycompanystore.com/products/{product_id}.html",
                 "imageUrl": f"http://www.mycompanystore.com/products/images/{product_id}.jpg",
                 "name": name,
                 "sku": sku,
-                "brand": brand,
-            }
-            products.append(product)
+                "brand": random.choice(RANDOM_BRANDS),
+            })
 
-        return {"products": products} if products else {}
+        return {"products": products}
 
     def _build_product_sku_payload(self) -> dict:
-        skus_str = self.settings.get("productSkus", {}).get("value", "")
-        if self.settings.get("productSkus", {}).get("checkbox_value") == "on":
-            skus = [v.strip() for v in skus_str.split(",") if v.strip()]
+        field = self.settings.get("productSkus", {})
+        if field.get("checkbox_value") == "on":
+            skus = split_csv(field.get("value", ""))
             if skus:
                 return {"productSkus": skus}
         return {}
@@ -141,13 +141,19 @@ class PayloadBuilder:
         """Calculates the preferred send time."""
         if not days or not days.isdigit():
             days = '0'
+        days = days[:7]  # Guard against overflowing timedelta
 
-        if len(str(days)) > 7:
-            days = str(days)[:7]
-        
-        current_date = datetime.now()
-        preferred_date = current_date + timedelta(days=int(days))
+        preferred_date = datetime.now() + timedelta(days=int(days))
         return preferred_date.isoformat(timespec="seconds")
+
+
+def split_csv(value: str) -> list[str]:
+    """Split a comma-separated string into a list of non-empty, stripped items."""
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
+def random_string(alphabet: str, length: int) -> str:
+    return ''.join(random.choices(alphabet, k=length))
 
 def generate_html_payload(payload: dict) -> str:
     sds = json.dumps(payload, indent=4)
@@ -159,7 +165,7 @@ def generate_html_payload(payload: dict) -> str:
 How are you?<br>
 </p>
 <!--
-<script type="application/json+trustpilot">
+{TRUSTPILOT_SCRIPT_TAG}
 {sds}
 </script>
 -->
@@ -172,4 +178,11 @@ def parse_invitation_type(type_string: str) -> PayloadType:
         "service & product review(add/update product review)": PayloadType.SERVICE_AND_PRODUCT_REVIEW,
         "service & product review using sku": PayloadType.SERVICE_AND_PRODUCT_REVIEW_SKU
     }
-    return mapping.get(type_string.lower(), PayloadType.SERVICE_REVIEW)
+    return mapping.get((type_string or "").lower(), PayloadType.SERVICE_REVIEW)
+
+
+def extract_json_from_html(html_content: str) -> str:
+    """Extract the JSON payload from the Trustpilot script block in the HTML."""
+    if not html_content or TRUSTPILOT_SCRIPT_TAG not in html_content:
+        return ""
+    return html_content.split(TRUSTPILOT_SCRIPT_TAG, 1)[1].split("</script>", 1)[0].strip()

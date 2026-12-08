@@ -1,5 +1,4 @@
 from jsonschema import Draft7Validator
-from jsonschema.exceptions import ValidationError
 import json
 
 PAYLOAD_JSON_SCHEMA = {
@@ -53,6 +52,8 @@ PAYLOAD_JSON_SCHEMA = {
     "additionalProperties": False
 }
 
+_VALIDATOR = Draft7Validator(PAYLOAD_JSON_SCHEMA)
+
 def validate_json_string(json_string: str) -> tuple[bool, str]:
     """Validates a JSON string against the schema. Returns (is_valid, error_message)"""
     if not isinstance(json_string, str) or not json_string.strip():
@@ -77,8 +78,7 @@ def validate_json_string(json_string: str) -> tuple[bool, str]:
             error_message = f"JSON Error: {e}"
         return False, error_message
 
-    validator = Draft7Validator(PAYLOAD_JSON_SCHEMA)
-    errors = list(validator.iter_errors(data))
+    errors = list(_VALIDATOR.iter_errors(data))
 
     if not errors:
         return True, "Validation successful!"

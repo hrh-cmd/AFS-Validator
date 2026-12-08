@@ -1,4 +1,6 @@
 import flet as ft
+
+from views.theme import BORDER, SURFACE
 from views.flet_menu_view import FletMenuView
 from views.flet_email_view import FletEmailView
 from views.flet_settings_view import FletSettingsView
@@ -30,9 +32,9 @@ class FletView(ft.UserControl):
             return ft.Container(
                 content=content,
                 padding=20,
-                border=ft.border.all(1, "#30363D"),
+                border=ft.border.all(1, BORDER),
                 border_radius=6,
-                bgcolor="#0D1117",
+                bgcolor=SURFACE,
                 expand=expand_val,
             )
 

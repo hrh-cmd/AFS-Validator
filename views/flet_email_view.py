@@ -1,5 +1,7 @@
 import flet as ft
 
+from views.theme import BORDER, SURFACE
+
 class FletEmailView(ft.UserControl):
     def __init__(self, page: ft.Page):
         super().__init__()
@@ -13,7 +15,7 @@ class FletEmailView(ft.UserControl):
             read_only=False,
             text_style=ft.TextStyle(font_family="monospace", size=12),
             border=ft.InputBorder.NONE,
-            bgcolor="#0D1117",
+            bgcolor=SURFACE,
             on_change=lambda _: self.page.update()
         )
 
@@ -23,7 +25,7 @@ class FletEmailView(ft.UserControl):
                 ft.Text("Payload Preview", size=24, weight=ft.FontWeight.BOLD, color=ft.colors.PRIMARY),
                 ft.Container(
                     content=self.email_body,
-                    border=ft.border.all(1, "#30363D"),
+                    border=ft.border.all(1, BORDER),
                     border_radius=6,
                     expand=True,
                 ),

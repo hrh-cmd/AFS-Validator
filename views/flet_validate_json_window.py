@@ -1,5 +1,7 @@
 import flet as ft
 
+from views.theme import BORDER, SURFACE
+
 class FletValidateJsonWindow:
     def __init__(self, page: ft.Page, controller):
         self.page = page
@@ -10,8 +12,8 @@ class FletValidateJsonWindow:
             multiline=True,
             expand=True,
             text_style=ft.TextStyle(font_family="monospace", size=12),
-            bgcolor="#0D1117",
-            border_color="#30363D",
+            bgcolor=SURFACE,
+            border_color=BORDER,
             border=ft.InputBorder.NONE, # Using container border for cleaner Look
         )
 
@@ -22,8 +24,8 @@ class FletValidateJsonWindow:
             read_only=True,
             expand=True,
             text_style=ft.TextStyle(font_family="monospace", size=12),
-            bgcolor="#0D1117",
-            border_color="#30363D",
+            bgcolor=SURFACE,
+            border_color=BORDER,
         )
 
         # Validation Button
@@ -34,7 +36,7 @@ class FletValidateJsonWindow:
             style=ft.ButtonStyle(
                 color=ft.colors.PRIMARY,
                 bgcolor=ft.colors.TRANSPARENT,
-                side=ft.BorderSide(1, "#30363D"),
+                side=ft.BorderSide(1, BORDER),
                 shape=ft.RoundedRectangleBorder(radius=6),
             ),
             width=500, # Fill left column width
@@ -42,7 +44,7 @@ class FletValidateJsonWindow:
 
         self.dialog = ft.AlertDialog(
             title=ft.Text("Validate JSON", color=ft.colors.PRIMARY, weight=ft.FontWeight.BOLD),
-            bgcolor="#0D1117",
+            bgcolor=SURFACE,
             content=ft.Container(
                 content=ft.Row(
                     controls=[
@@ -53,8 +55,8 @@ class FletValidateJsonWindow:
                                 ft.Container(
                                     content=self.json_field,
                                     expand=True,
-                                    bgcolor="#0D1117",
-                                    border=ft.border.all(1, "#30363D"),
+                                    bgcolor=SURFACE,
+                                    border=ft.border.all(1, BORDER),
                                     border_radius=10,
                                     padding=10,
                                 ),
@@ -70,8 +72,8 @@ class FletValidateJsonWindow:
                                 ft.Container(
                                     content=self.result_field,
                                     expand=True,
-                                    bgcolor="#0D1117",
-                                    border=ft.border.all(1, "#30363D"),
+                                    bgcolor=SURFACE,
+                                    border=ft.border.all(1, BORDER),
                                     border_radius=10,
                                     padding=10,
                                 ),
@@ -105,6 +107,3 @@ class FletValidateJsonWindow:
 
     def set_json_content(self, json_str: str):
         self.json_field.value = json_str
-
-    def focus(self):
-        pass # Not applicable in dialog mode the same way

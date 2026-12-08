@@ -1,6 +1,6 @@
 import flet as ft
-import random
-import string
+
+from views.theme import ACCENT, BORDER, SURFACE
 
 class FletSettingsWindow:
     def __init__(self, page: ft.Page, controller, config_data: dict, settings_data: dict):
@@ -12,31 +12,31 @@ class FletSettingsWindow:
             value=config_data.get("agentmail_api_key", ""),
             password=True,
             can_reveal_password=True,
-            focused_border_color="#90CAF9",
+            focused_border_color=ACCENT,
         )
         
         self.inbox_id_field = ft.TextField(
             label="AgentMail Inbox ID",
             value=config_data.get("agentmail_inbox_id", ""),
-            focused_border_color="#90CAF9",
+            focused_border_color=ACCENT,
         )
         
         self.send_afs_direct_switch = ft.Switch(
             label="Send AFS Direct",
             value=config_data.get("sendAfsDirect") == "on",
-            active_color="#90CAF9",
+            active_color=ACCENT,
         )
         
         self.random_ref_switch = ft.Switch(
             label="Random Reference Number",
             value=config_data.get("randomReferenceNumber") == "on",
-            active_color="#90CAF9",
+            active_color=ACCENT,
         )
 
         self.random_products_switch = ft.Switch(
             label="Generate Random Products",
             value=config_data.get("randomProducts") == "on",
-            active_color="#90CAF9",
+            active_color=ACCENT,
             on_change=self._on_random_products_toggled,
         )
 
@@ -44,25 +44,25 @@ class FletSettingsWindow:
             label="Number of Products",
             value=str(config_data.get("randomProductsCount", "3")),
             keyboard_type=ft.KeyboardType.NUMBER,
-            focused_border_color="#90CAF9",
+            focused_border_color=ACCENT,
             width=200,
             visible=config_data.get("randomProducts") == "on",
         )
 
         self.dialog = ft.AlertDialog(
             title=ft.Text("Settings", color=ft.colors.PRIMARY),
-            bgcolor="#0D1117",
+            bgcolor=SURFACE,
             content=ft.Container(
                 content=ft.Column(
                     controls=[
                         ft.Text("AgentMail Configuration", size=16, weight=ft.FontWeight.BOLD, color=ft.colors.PRIMARY),
                         self.api_key_field,
                         self.inbox_id_field,
-                        ft.Divider(color="#30363D"),
+                        ft.Divider(color=BORDER),
                         ft.Text("General Options", size=16, weight=ft.FontWeight.BOLD, color=ft.colors.PRIMARY),
                         ft.Row([self.send_afs_direct_switch], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                         ft.Row([self.random_ref_switch], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-                        ft.Divider(color="#30363D"),
+                        ft.Divider(color=BORDER),
                         ft.Text("Product Generation", size=16, weight=ft.FontWeight.BOLD, color=ft.colors.PRIMARY),
                         ft.Row([self.random_products_switch], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                         self.random_products_count,

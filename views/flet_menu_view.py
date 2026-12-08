@@ -1,5 +1,7 @@
 import flet as ft
 
+from views.theme import ACCENT, BORDER, SUCCESS
+
 class FletMenuView(ft.UserControl):
     def __init__(self, page: ft.Page, controller):
         super().__init__()
@@ -10,8 +12,8 @@ class FletMenuView(ft.UserControl):
         self.afs_email_entry = ft.TextField(
             label="AFS email:",
             hint_text="AFS email",
-            border_color="#30363D",
-            focused_border_color="#90CAF9",
+            border_color=BORDER,
+            focused_border_color=ACCENT,
             on_change=lambda _: self.controller.on_input_changed()
         )
         
@@ -22,8 +24,8 @@ class FletMenuView(ft.UserControl):
                 ft.dropdown.Option("Service & Product review using SKU"),
                 ft.dropdown.Option("Service & Product Review(add/update Product Review)"),
             ],
-            border_color="#30363D",
-            focused_border_color="#90CAF9",
+            border_color=BORDER,
+            focused_border_color=ACCENT,
             on_change=lambda _: self.controller.on_input_changed(),
             text_size=12,
         )
@@ -39,7 +41,7 @@ class FletMenuView(ft.UserControl):
             style=ft.ButtonStyle(
                 color=ft.colors.PRIMARY,
                 bgcolor=ft.colors.TRANSPARENT,
-                side=ft.BorderSide(1, "#30363D"),
+                side=ft.BorderSide(1, BORDER),
                 shape=ft.RoundedRectangleBorder(radius=6),
             )
         )
@@ -48,9 +50,9 @@ class FletMenuView(ft.UserControl):
             icon=ft.icons.SETTINGS,
             on_click=lambda _: self.controller.open_settings(),
             style=ft.ButtonStyle(
-                color="#90CAF9",
+                color=ACCENT,
                 bgcolor=ft.colors.TRANSPARENT,
-                side=ft.BorderSide(1, "#30363D"),
+                side=ft.BorderSide(1, BORDER),
                 shape=ft.RoundedRectangleBorder(radius=6),
             )
         )
@@ -60,7 +62,7 @@ class FletMenuView(ft.UserControl):
             on_click=lambda _: self.controller.send_email(),
             style=ft.ButtonStyle(
                 color="#FFFFFF",
-                bgcolor="#238636", # GitHub primary green
+                bgcolor=SUCCESS, # GitHub primary green
                 shape=ft.RoundedRectangleBorder(radius=6),
             )
         )
