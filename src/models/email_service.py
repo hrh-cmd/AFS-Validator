@@ -1,5 +1,6 @@
 from agentmail import AgentMail
 
+
 class EmailService:
     def __init__(self, config_data: dict, settings: dict, html_payload: str):
         self.config_data = config_data

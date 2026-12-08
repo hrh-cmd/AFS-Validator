@@ -1,6 +1,6 @@
 # AFS Validator 🚀
 
-A modern, desktop-based utility designed to validate and send **Trustpilot Automatic Feedback Service (AFS)** invitations. Built with **Python** and **Flet**, it provides a premium, GitHub-inspired interface for managing email payloads and testing AgentMail integrations.
+A modern, desktop-based utility designed to validate and send **Trustpilot Automatic Feedback Service (AFS)** invitations. Built with **Python** and **[Flet](https://flet.dev)** (Flutter UI for Python), it provides a premium, GitHub-inspired interface for managing email payloads and testing AgentMail integrations.
 
 ## 🌟 Key Features
 
@@ -33,7 +33,7 @@ Copy the example configuration to create your local `config.toml`:
 ```bash
 cp config.example.toml config.toml
 ```
-Edit `config.toml` to include your:
+(If you skip this, the app creates a default `config.toml` on first launch.) Edit it to include your:
 - `agentmail_api_key`
 - `agentmail_inbox_id` (e.g., `your-inbox@agentmail.to`)
 
@@ -43,7 +43,38 @@ Edit `config.toml` to include your:
 
 Launch the application using `uv`:
 ```bash
-uv run main.py
+uv run flet run src/main.py        # add -r to hot-reload on file changes
+```
+
+## 📦 Building Desktop Apps
+
+Native apps are built with `flet build`, which downloads the matching Flutter SDK on first use.
+Each platform must be built on that OS (macOS needs Xcode + CocoaPods, Windows needs Visual Studio with
+"Desktop development with C++", Linux needs the GTK toolchain listed in `.github/workflows/build.yml`).
+
+```bash
+uv run flet build macos     # or: windows, linux
+```
+
+Output goes to `build/<platform>`. Packaged apps store `config.toml` in the per-app data folder
+(`FLET_APP_STORAGE_DATA`) rather than next to the executable.
+
+### Releases
+Pushing a `v*` tag runs the **Build Executables** workflow, which builds macOS, Windows and Linux
+and attaches the zips to the GitHub release:
+```bash
+git tag -a v2.0.0 -m "Release 2.0.0" && git push origin v2.0.0
+```
+
+## 🗂️ Project Layout
+
+```
+src/
+  main.py                  # Flet entry point
+  assets/                  # App icons (icon.png, icon_macos.icns, icon_windows.ico)
+  controllers/             # MainController – wires views to models
+  models/                  # Config, payload builder, JSON schema validation, AgentMail
+  views/                   # Panels, dialogs and shared theme
 ```
 
 ---
@@ -77,12 +108,13 @@ graph TD
     Controller --> Config[ConfigManager]
     Controller --> Payload[PayloadBuilder]
     Controller --> Email[EmailService]
-    Controller --> MainView[FletView]
-    
+    Controller --> MainView[MainView]
+    Controller --> Dialogs[SettingsDialog / ValidateJsonDialog]
+
     subgraph View Layer
-        MainView --> Menu[FletMenuView]
-        MainView --> Preview[FletEmailView]
-        MainView --> Params[FletSettingsView]
+        MainView --> Menu[MenuPanel]
+        MainView --> Preview[PreviewPanel]
+        MainView --> Params[ParametersPanel]
     end
     
     subgraph Model Layer

@@ -16,3 +16,5 @@ dist/
 *.dist/
 *.onefile-build/
 .DS_Store
+file/
+build/

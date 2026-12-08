@@ -1,36 +1,30 @@
-import toml
 import os
-import sys
+from pathlib import Path
+
+import toml
+
+# Project root in development: <repo>/src/models/config_manager.py -> <repo>
+_DEV_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _config_dir() -> Path:
+    """Where config.toml lives.
+
+    A packaged app (`flet build`) gets a writable per-app storage folder via
+    FLET_APP_STORAGE_DATA; in development we use the repository root.
+    """
+    storage = os.getenv("FLET_APP_STORAGE_DATA")
+    return Path(storage) if storage else _DEV_ROOT
+
 
 class ConfigManager:
     def __init__(self, config_filename: str = "config.toml"):
-        # Resolve path relative to executable if frozen, or relative to script if not
-        if getattr(sys, 'frozen', False):
-            # If it's a bundle, the executable is in Contents/MacOS/
-            exec_dir = os.path.dirname(sys.executable)
-            
-            # Check if we are inside a .app bundle
-            if '.app/Contents/MacOS' in exec_dir:
-                # Portable mode: Look next to the .app bundle
-                base_dir = os.path.dirname(os.path.dirname(os.path.dirname(exec_dir)))
-            else:
-                # Single binary mode: Look next to the binary
-                base_dir = exec_dir
-                
-            # Fallback for translocated apps (sandboxed to a read-only temp path)
-            # or if the base_dir is truly unwritable.
-            if "/AppTranslocation/" in base_dir or not os.access(base_dir, os.W_OK):
-                # Use User's home directory for config if the app is sandboxed/read-only
-                self.config_path = os.path.expanduser(f"~/.afs-validator/{config_filename}")
-                os.makedirs(os.path.dirname(self.config_path), exist_ok=True)
-            else:
-                self.config_path = os.path.join(base_dir, config_filename)
-        else:
-            self.config_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), config_filename)
-        
+        config_dir = _config_dir()
+        config_dir.mkdir(parents=True, exist_ok=True)
+        self.config_path = config_dir / config_filename
         self.data = None
 
-        if not os.path.exists(self.config_path):
+        if not self.config_path.exists():
             self.data = self._default_config()
             self.save_config(self.data)
         else:
@@ -40,11 +34,8 @@ class ConfigManager:
         try:
             with open(self.config_path, "r") as f:
                 self.data = toml.load(f)
-        except FileNotFoundError:
-            print(f"Error: {self.config_path} not found")
-            self.data = self._default_config()
-        except toml.decoder.TomlDecodeError as e:
-            print(f"Error decoding TOML: {e}")
+        except (OSError, toml.TomlDecodeError) as e:
+            print(f"Could not read {self.config_path}: {e}; using defaults")
             self.data = self._default_config()
 
     def save_config(self, config_data: dict):
@@ -55,8 +46,9 @@ class ConfigManager:
     def get_config(self) -> dict:
         return self.data
 
-    def _default_config(self):
-        data = {
+    @staticmethod
+    def _default_config() -> dict:
+        return {
             "config": {
                 "afs_email": "domain@trustpilot.com",
                 "email_subject": "test email subject",
@@ -152,4 +144,3 @@ class ConfigManager:
                 "productCategoryGoogleId": {"type": "entry","label": "productCategoryGoogleId","checkbox_value":"off","value":"1234","basePayload":False}
             }
         }
-        return data

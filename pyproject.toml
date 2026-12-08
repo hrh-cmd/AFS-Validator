@@ -1,18 +1,26 @@
 [project]
 name = "afs"
-version = "1.6.0"
-description = "Add your description here"
+version = "2.0.0"
+description = "Validate and send Trustpilot AFS invitation test emails"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "agentmail==0.4.5",
-    "customtkinter==5.2.2",
-    "darkdetect==0.8.0",
+    "flet==1.1.4",
     "jsonschema==4.26.0",
-    "pillow>=12.1.1",
-    "pyinstaller>=6.19.0",
-    "python-dotenv==1.2.2",
     "toml==0.10.2",
-    "flet==0.21.2",
-    "cline>=1.2.2",
 ]
+
+[dependency-groups]
+dev = [
+    "flet[all]==1.1.4",
+]
+
+[tool.flet]
+product = "AFS Validator"
+org = "com.afsvalidator"
+artifact = "AFS-Validator"
+
+[tool.flet.app]
+path = "src"
+module = "main"

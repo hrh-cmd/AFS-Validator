@@ -1,5 +1,6 @@
-from jsonschema import Draft7Validator
 import json
+
+from jsonschema import Draft7Validator
 
 PAYLOAD_JSON_SCHEMA = {
     "type": "object",
